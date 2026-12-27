@@ -32,7 +32,7 @@ const guides = [
             <button type="button" data-reset>Reset view</button>
             <label><input type="checkbox" data-boxes> Canopy collisions</label>
           </div>
-          <figcaption>Drag to rotate the five models. <span data-view-status role="status"></span></figcaption>
+          <figcaption>Drag, use the arrow keys or choose a rotation button. The checkbox shows collision areas in this view only. <span data-view-status role="status"></span></figcaption>
         </figure>
         <h2>1. Import the five pieces</h2>
         <p>Download each GLB below and place all five in a folder inside your Godot 4.8 project. Once they appear in the FileSystem dock, create a 3D scene with a <code>Node3D</code> root named <code>Market</code>. Drag each model into the scene as a child of that root.</p>
@@ -66,7 +66,7 @@ const guides = [
           <label><input type="checkbox"> Windows 10 or 11, 64-bit</label>
           <label><input type="checkbox"> NVIDIA graphics with at least 8 GB of dedicated VRAM</label>
           <label><input type="checkbox"> 32 GB of system RAM for larger models</label>
-          <label><input type="checkbox"> Several GB free for the model download after installation</label>
+          <label><input type="checkbox"> Enough space for your chosen model (some need tens of GB)</label>
         </fieldset>
         <div><output aria-live="polite">0 of 4 checked</output><button type="button" data-clear>Clear checklist</button></div>
       </div>
@@ -140,7 +140,7 @@ const notes = [
     body: `
       <p>The <a href="${foundry}/actions/runs/50391811797">catalog audit</a> covered 733 collections at <a href="${foundry}/commit/7e5f1af0a0d8f377d263417d598c74ddbbdf8815">revision 7e5f1af0</a>. The count is a snapshot of the files tested on that run.</p>
       <h2>3,330 models</h2>
-      <p>In Godot 4.8 stable the GLBs passed import, instantiation, material, transform, bounds and shape checks. Gameplay checks covered selected assemblies, including the Timbercross doorway and Galeperch stairs.</p>
+      <p>In Godot 4.8 stable the GLBs passed import, instantiation, material, transform, bounds and shape checks. Gameplay checks covered selected assemblies, including the Modular Timber Buildings doorway and Griffin Courier Roost stairs.</p>
       <h2>2,628 images</h2>
       <p>The PNGs matched their atlas regions. Recipe checks covered 256 frames in 64 strips, comparing frame order and playback settings against the source art.</p>
       <h2>What to check in your project</h2>
@@ -162,3 +162,101 @@ const notes = [
 ];
 
 const articles = [...guides.map(a => ({...a, section:'guides'})), ...notes.map(a => ({...a, section:'engineering'}))];
+
+// Share the same page templates with the offline preview and static site builder.
+const sections = {guides: 'Guides', engineering: 'Engineering'};
+
+
+function icon(name) {
+  const paths = {
+    book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    code: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+    cube: 'M12 2 3 7v10l9 5 9-5V7l-9-5ZM3 7l9 5 9-5M12 12v10',
+    pc: 'M3 4h18v13H3zM8 21h8M12 17v4',
+    pixels: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    terminal: 'm4 5 7 7-7 7m9-1h7',
+    file: 'M5 2h9l5 5v15H5ZM13 2v6h6M9 12h6M9 16h5'
+  };
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"></path></svg>`;
+}
+
+function cover(id) {
+  if (id === 'pixels') {
+    return `<div class="art sprite-art" aria-hidden="true">${['water','market','stable'].map(id=>`<img alt="" src="assets/${id}.png">`).join('')}</div>`;
+  }
+  if (id === 'terminal') {
+    return `<div class="art cli-art" aria-hidden="true"><span>${icon('terminal')} foundry.py <b>pack</b></span></div>`;
+  }
+  return `<div class="art"><img src="assets/${id}.webp" alt=""></div>`;
+}
+
+const articleURL = a => `#/${a.section}/${a.slug}`;
+function guideCard(a, heading = 'h3') {
+  const glyph = {cinderfair:'cube', workshop:'pc', pixels:'pixels', terminal:'terminal'}[a.cover];
+  return `<a class="card ${a.cover}" href="${articleURL(a)}" data-product="${a.product}">
+    ${cover(a.cover)}
+    <div class="card-text"><div class="meta"><span>${icon(glyph)}${a.product}</span>${a.topic}</div>
+    <${heading} class="entry-title">${a.title}</${heading}><p>${a.summary}</p></div>
+  </a>`;
+}
+
+function noteRow(a, heading = 'h3') {
+  return `<a class="note" href="${articleURL(a)}">
+    <span class="note-topic">${icon('file')}${a.topic}</span>
+    <div><${heading} class="entry-title">${a.title}</${heading}><p>${a.summary}</p></div>
+  </a>`;
+}
+
+function home() {
+  return `<section class="hero">
+    <div class="wrap"><div class="intro">
+      <h1>Developer Hub<span class="cursor" aria-hidden="true"></span></h1>
+      <p>Hands-on guides for Lumenburrow and Foundry, plus engineering notes from Sentralis Labs.</p>
+      <div class="actions">
+        <a class="btn primary" href="#/guides">${icon('book')}Browse guides</a>
+        <a class="btn" href="#/engineering">${icon('code')}Engineering</a>
+      </div>
+    </div></div>
+  </section>
+  <div class="wrap">
+    <section class="section">
+      <div class="section-heading"><h2>Featured guides</h2><a href="#/guides">View all guides</a></div>
+      <div class="cards">${articles.slice(0,3).map(a=>guideCard(a)).join('')}</div>
+    </section>
+    <section class="section engineering">
+      <div class="section-heading"><h2>Engineering notes</h2><a href="#/engineering">View all notes</a></div>
+      ${articles.filter(a=>a.section==='engineering').slice(0,2).map(a=>noteRow(a)).join('')}
+    </section>
+  </div>`;
+}
+
+function listing(section) {
+  const isGuide = section === 'guides';
+  const list = articles.filter(a=>a.section===section);
+  const intro = isGuide ? 'Start with a Windows PC check or take a Foundry asset into Godot.' :
+    'Design decisions, test results and open questions from the tools we build.';
+  return `<div class="wrap library">
+    <div class="page-title"><h1>${sections[section]}<span class="cursor" aria-hidden="true"></span></h1><p>${intro}</p></div>
+    ${isGuide ? `<div class="choices filters" role="group" aria-label="Filter guides by product">
+      ${['All guides','Lumenburrow','Foundry'].map((name,i)=>`<button type="button" data-filter="${i ? name : ''}" aria-pressed="${!i}">${name}</button>`).join('')}
+      <span class="sr" id="guide-count" role="status"></span>
+      </div><div class="cards">${list.map(a=>guideCard(a, 'h2')).join('')}</div>` :
+    `<div class="notes">${list.map(a=>noteRow(a, 'h2')).join('')}</div>
+      <aside>Explore the assets, test scripts and individual records in the <a href="${foundry}">public Foundry repository</a>.</aside>`}
+  </div>`;
+}
+
+function article(a) {
+  return `<article class="reader">
+    <div class="trail"><a href="#/${a.section}">${sections[a.section]}</a><span>/</span>${a.product}<span>/</span>${a.topic}</div>
+    <h1>${a.title}</h1>
+    <p class="lead">${a.summary}</p>
+    ${a.body.trim()}
+    <div class="end-link"><a href="#/${a.section}">All ${a.section === 'guides' ? 'guides' : 'engineering notes'}</a></div>
+  </article>`;
+}
+
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {articles, sections, home, listing, article, articleURL};
+}

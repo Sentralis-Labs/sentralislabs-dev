@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sentralislabs.dev/sitemap.xml
